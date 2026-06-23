@@ -10,8 +10,7 @@ export const generateSchedule = async (req, res) => {
       const validator = generateScheduleSchema.parse({body : req.body});
       const { semester_id } = validator.body;
       const transaction = await sequelize.transaction();
-    
-    const transaction = await sequelize.transaction();
+
     try {
       const result = await runGeneticScheduleAlgorithm(semester_id, transaction);
       await transaction.commit();

@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { sequelize } from './models/index.js'; // Certifique-se de que o caminho está correto
 
 // ImportaÃ§Ã£o das rotas ESM
 import semesterRoutes from './routes/semesterRoutes.js';
@@ -17,6 +18,21 @@ app.use('/api/teachers', teacherRoutes);
 app.use('/api/schedules', scheduleRoutes);
 
 const PORT = process.env.PORT || 3000;
+
+sequelize.sync({ alter: false })
+  .then(() => {
+    console.log('? Banco de dados local sincronizado e tabelas criadas!');
+    
+    // Inicia o servidor Express apenas após o banco estar pronto
+    const PORT = 3000;
+    app.listen(PORT, () => {
+      console.log(`?? Servidor Express rodando com sucesso na porta ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error('? Erro ao sincronizar o banco de dados:', error);
+  });
+/* 
 app.listen(PORT, () => {
   console.log(`Servidor rodando com sucesso na porta ${PORT}`);
-});
+}); */

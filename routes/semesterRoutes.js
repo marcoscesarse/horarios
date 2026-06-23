@@ -1,7 +1,11 @@
 import express from 'express';
 import { Semester, Class, Subject } from '../models/index.js';
+import { getSemesterById, getSemesters } from '../controllers/semesterController.js';
 
 const router = express.Router();
+
+router.get('/', getSemesters);
+router.get('/:id', getSemesterById);
 
 // Criar novo Semestre letivo (Ex: 2026.2)
 router.post('/', async (req, res) => {
