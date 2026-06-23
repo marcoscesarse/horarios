@@ -14,6 +14,10 @@ import initSubject from './Subject.js';
 import initTeacher from './Teacher.js';
 import initTeacherPreference from './TeacherPreference.js';
 import initScheduleSlot from './ScheduleSlot.js';
+import CourseFactory from './Course.js';
+import CourseSubjectFactory from './CourseSubject.js';
+
+
 
 // Inicializa os modelos passando a instância do Sequelize
 const Semester = initSemester(sequelize);
@@ -22,6 +26,10 @@ const Subject = initSubject(sequelize);
 const Teacher = initTeacher(sequelize);
 const TeacherPreference = initTeacherPreference(sequelize);
 const ScheduleSlot = initScheduleSlot(sequelize);
+// Inicializa os modelos de Curso e CourseSubject
+const Course = CourseFactory(sequelize);
+const CourseSubject = CourseSubjectFactory(sequelize);
+
 
 // =========================================================================
 // DEFINIÇÃO DAS ASSOCIAÇÕES (RELACIONAMENTOS)
@@ -49,6 +57,18 @@ Class.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Class);
 Subject.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Subject);
 Teacher.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Teacher);
 
+// =========================================================================
+// ASSOCIAÇÕES DA NOVA REGRA DE NEGÓCIO
+// =========================================================================
+
+// A) Relacionamento Muitos-para-Muitos entre Curso e Disciplina via CourseSubject
+Course.belongsToMany(Subject, { through: CourseSubject });
+Subject.belongsToMany(Course, { through: CourseSubject });
+
+// B) Uma Turma (Class) agora pertence a um Curso específico
+Course.hasMany(Class, { foreignKey: 'CourseId' });
+Class.belongsTo(Course, { foreignKey: 'CourseId' });
+
 // Exportação no padrão ESM
 export {
   sequelize,
@@ -58,5 +78,7 @@ export {
   Subject,
   Teacher,
   TeacherPreference,
-  ScheduleSlot
+  ScheduleSlot,
+  Course,
+  CourseSubject
 };

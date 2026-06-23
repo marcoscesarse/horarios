@@ -21,6 +21,10 @@ export default (sequelize) => {
     turno: { 
       type: DataTypes.ENUM('matutino', 'vespertino', 'noturno'), 
       allowNull: false 
+    },
+    periodo_letivo: {
+      type: DataTypes.INTEGER,
+      allowNull: true
     }
   }, {
     sequelize,
