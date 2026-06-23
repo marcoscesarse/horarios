@@ -7,6 +7,7 @@ import semesterRoutes from './routes/semesterRoutes.js';
 import teacherRoutes from './routes/teacherRoutes.js';
 import scheduleRoutes from './routes/scheduleRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js'; // Importa as rotas de disciplinas
+import classRoutes from './routes/classRoutes.js'; // Importa as rotas de turmas
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use('/api/semesters', semesterRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/subjects',subjectRoutes); // Adicione esta linha para as rotas de disciplinas;
+app.use('/api/classes', classRoutes); // Adicione esta linha para as rotas de turmas
 
 const PORT = process.env.PORT || 3000;
 

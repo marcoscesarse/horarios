@@ -13,6 +13,11 @@ export default (sequelize) => {
       type: DataTypes.STRING, 
       allowNull: false 
     },
+    codigo: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: '', // Evita erros com registos antigos se houver
+  },
     turno: { 
       type: DataTypes.ENUM('matutino', 'vespertino', 'noturno'), 
       allowNull: false 

@@ -13,6 +13,11 @@ export default (sequelize) => {
       type: DataTypes.STRING, 
       allowNull: false 
     },
+    codigo: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: '', // Evita erros com registos antigos se houver
+    },
     carga_tempos: { 
       type: DataTypes.INTEGER, 
       allowNull: false 
