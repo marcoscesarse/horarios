@@ -18,7 +18,7 @@ app.use(express.json());
 // Vinculação dos endpoints da API
 app.use('/api/semesters', semesterRoutes);
 app.use('/api/teachers', teacherRoutes);
-app.use('/api/schedules', scheduleRoutes);
+app.use('/api/schedule', scheduleRoutes);
 app.use('/api/subjects',subjectRoutes); // Adicione esta linha para as rotas de disciplinas;
 app.use('/api/classes', classRoutes); // Adicione esta linha para as rotas de turmas
 app.use('/api/classes', classSubjectRoutes); // Adicione esta linha para as rotas de vinculação de disciplinas a turmas

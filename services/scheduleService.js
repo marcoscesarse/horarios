@@ -114,7 +114,7 @@ export const runGeneticScheduleAlgorithm = async (semesterId, transaction) => {
 
     const classSlots = new Set();      
     const teacherSlots = new Set();    
-    const teacherTotalLoad = new Map(); 
+    const teacherDaysAllocated = new Map(); // Guarda um Set com os dias de trabalho de cada prof
     const subjectDistribution = new Map();
 
     chromosome.forEach(slot => {
@@ -127,7 +127,12 @@ export const runGeneticScheduleAlgorithm = async (semesterId, transaction) => {
       if (tKey) {
         if (teacherSlots.has(tKey)) penalty += 1000; 
         else teacherSlots.add(tKey);
-        teacherTotalLoad.set(slot.teacherId, (teacherTotalLoad.get(slot.teacherId) || 0) + 1);
+        
+        // SUBSTITUA A CONTAGEM BRUTA POR ESTE BLOCO:
+        if (!teacherDaysAllocated.has(slot.teacherId)) {
+          teacherDaysAllocated.set(slot.teacherId, new Set());
+        }
+        teacherDaysAllocated.get(slot.teacherId).add(slot.day);
       }
 
       if (slot.day === "Sáb") penalty += 150; 
@@ -172,10 +177,17 @@ export const runGeneticScheduleAlgorithm = async (semesterId, transaction) => {
       }
     });
 
-    teacherTotalLoad.forEach((load, teacherId) => {
+    teacherDaysAllocated.forEach((daysSet, teacherId) => {
       const pref = prefsByTeacher.get(teacherId);
-      const max = pref ? pref.aulas_max : 6;
-      if (load > max) penalty += (load - max) * 300;
+      const maxDiasTrabalho = pref ? pref.aulas_max : 6; // aulas_max agora representa o teto de dias semanais
+      const totalDiasAlocados = daysSet.size;
+
+      // Se o algoritmo espalhou o professor por mais dias do que ele aceita trabalhar:
+      if (totalDiasAlocados > maxDiasTrabalho) {
+        penalty += (totalDiasAlocados - maxDiasTrabalho) * 500; // Penalidade pesada por quebrar o teto de dias
+      } else {
+        reward += 50; // Recompensa se respeitou o teto contratual de dias
+      }
     });
 
     return reward - penalty;
