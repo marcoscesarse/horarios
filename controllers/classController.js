@@ -49,7 +49,7 @@ export const getClassesBySemester = async (req, res) => {
     const classes = await Class.findAll({
       where: whereClause,
       // Força o Sequelize a trazer todas as colunas necessárias, incluindo o 'codigo'
-      attributes: ['id', 'name', 'codigo', 'turno', 'SemesterId'], 
+      attributes: ['id', 'name', 'codigo', 'turno', 'SemesterId', 'periodo_letivo'], 
       include: [
         {
           association: 'Course', // Ou apenas: model: Course (dependendo de como declarou no index.js dos models)

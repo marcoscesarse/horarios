@@ -1,6 +1,6 @@
 services:
   database:
-    image: postgres:15-alpine
+    image: postgres:15
     container_name: pg-professor-matcher
     restart: always
     environment:

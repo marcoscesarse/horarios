@@ -24,7 +24,7 @@ export default (sequelize) => {
     },
     periodo_letivo: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      allowNull: false,
     }
   }, {
     sequelize,
