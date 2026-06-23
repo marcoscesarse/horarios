@@ -1,0 +1,62 @@
+import { Sequelize } from 'sequelize';
+import configJson from '../config/database.js'; // Ajuste o caminho se necessário
+
+// Carrega as configurações do ambiente atual (development por padrão)
+const env = process.env.NODE_ENV || 'development';
+const config = configJson[env];
+
+const sequelize = new Sequelize(config.database, config.username, config.password, config);
+
+// Importações explícitas padrão ESM
+import initSemester from './Semester.js';
+import initClass from './Class.js';
+import initSubject from './Subject.js';
+import initTeacher from './Teacher.js';
+import initTeacherPreference from './TeacherPreference.js';
+import initScheduleSlot from './ScheduleSlot.js';
+
+// Inicializa os modelos passando a instância do Sequelize
+const Semester = initSemester(sequelize);
+const Class = initClass(sequelize);
+const Subject = initSubject(sequelize);
+const Teacher = initTeacher(sequelize);
+const TeacherPreference = initTeacherPreference(sequelize);
+const ScheduleSlot = initScheduleSlot(sequelize);
+
+// =========================================================================
+// DEFINIÇÃO DAS ASSOCIAÇÕES (RELACIONAMENTOS)
+// =========================================================================
+
+// Semestre possui muitos elementos
+Semester.hasMany(Class); Class.belongsTo(Semester);
+Semester.hasMany(Subject); Subject.belongsTo(Semester);
+Semester.hasMany(Teacher); Teacher.belongsTo(Semester);
+Semester.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Semester);
+
+// Relacionamento Muitos-para-Muitos (M:N) -> Turmas e Disciplinas
+Subject.belongsToMany(Class, { through: 'subject_classes' });
+Class.belongsToMany(Subject, { through: 'subject_classes' });
+
+// Relacionamentos do Professor
+Teacher.hasOne(TeacherPreference); TeacherPreference.belongsTo(Teacher);
+
+// Preferências de matérias (M:N)
+Teacher.belongsToMany(Subject, { through: 'teacher_subject_preferences', as: 'PreferredSubjects' });
+Subject.belongsToMany(Teacher, { through: 'teacher_subject_preferences' });
+
+// O Horário (ScheduleSlot) une tudo
+Class.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Class);
+Subject.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Subject);
+Teacher.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Teacher);
+
+// Exportação no padrão ESM
+export {
+  sequelize,
+  Sequelize,
+  Semester,
+  Class,
+  Subject,
+  Teacher,
+  TeacherPreference,
+  ScheduleSlot
+};
