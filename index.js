@@ -6,6 +6,7 @@ import { sequelize } from './models/index.js'; // Certifique-se de que o caminho
 import semesterRoutes from './routes/semesterRoutes.js';
 import teacherRoutes from './routes/teacherRoutes.js';
 import scheduleRoutes from './routes/scheduleRoutes.js';
+import subjectRoutes from './routes/subjectRoutes.js'; // Importa as rotas de disciplinas
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(express.json());
 app.use('/api/semesters', semesterRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/schedules', scheduleRoutes);
+app.use('/api/subjects',subjectRoutes); // Adicione esta linha para as rotas de disciplinas;
 
 const PORT = process.env.PORT || 3000;
 
