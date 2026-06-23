@@ -9,6 +9,7 @@ import scheduleRoutes from './routes/scheduleRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js'; // Importa as rotas de disciplinas
 import classRoutes from './routes/classRoutes.js'; // Importa as rotas de turmas
 import classSubjectRoutes from './routes/classSubjectRoutes.js'; // Importa as rotas de vinculação de disciplinas a turmas
+import courseRoutes from './routes/courseRoutes.js';
 
 const app = express();
 
@@ -22,10 +23,11 @@ app.use('/api/schedule', scheduleRoutes);
 app.use('/api/subjects',subjectRoutes); // Adicione esta linha para as rotas de disciplinas;
 app.use('/api/classes', classRoutes); // Adicione esta linha para as rotas de turmas
 app.use('/api/classes', classSubjectRoutes); // Adicione esta linha para as rotas de vinculação de disciplinas a turmas
+app.use('/api/courses',courseRoutes); // Adicione esta linha para as rotas de cursos
 
 const PORT = process.env.PORT || 3000;
 
-sequelize.sync({ alter: false })
+sequelize.sync({ alter: true })
   .then(() => {
     console.log('? Banco de dados local sincronizado e tabelas criadas!');
     

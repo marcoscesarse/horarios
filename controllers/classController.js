@@ -17,29 +17,26 @@ const backToFrontTurno = {
 // 1. Criar uma nova turma
 export const createClass = async (req, res) => {
   try {
-    const { name, code, turno, SemesterId } = req.body;
+    // Adicionamos CourseId e periodo_letivo na desestruturação do body
+    const { name, code, turno, SemesterId, CourseId, periodo_letivo } = req.body;
 
-    if (!name || !code || !turno || !SemesterId) {
-      return res.status(400).json({ error: 'Todos os campos são obrigatórios (Nome, Código, Turno e Semestre).' });
-    }
-
-    // Traduz o turno enviado (Ex: "Noite" vira "noturno")
-    const dbTurno = frontToBackTurno[turno];
-    if (!dbTurno) {
-      return res.status(400).json({ error: 'Turno inválido recebido.' });
+    if (!name || !code || !turno || !SemesterId || !CourseId || !periodo_letivo) {
+      return res.status(400).json({ error: 'Todos os campos, incluindo Curso e Período, são obrigatórios.' });
     }
 
     const newClass = await Class.create({
       name,
-      codigo: code,
-      turno: dbTurno, // Passa o valor aceito pelo ENUM do banco
-      SemesterId
+      codigo: code, // Bate com o campo mapeado no seu banco
+      turno,
+      SemesterId,
+      CourseId,         // Vincule o Curso base
+      periodo_letivo: parseInt(periodo_letivo) // Garante que é um número (Ex: 1)
     });
 
     return res.status(201).json(newClass);
   } catch (error) {
     console.error('Erro ao criar turma:', error);
-    return res.status(500).json({ error: 'Erro interno ao salvar turma.' });
+    return res.status(500).json({ error: 'Erro interno ao criar turma.' });
   }
 };
 
@@ -52,7 +49,13 @@ export const getClassesBySemester = async (req, res) => {
     const classes = await Class.findAll({
       where: whereClause,
       // Força o Sequelize a trazer todas as colunas necessárias, incluindo o 'codigo'
-      attributes: ['id', 'name', 'codigo', 'turno', 'SemesterId'], 
+      attributes: ['id', 'name', 'codigo', 'turno', 'SemesterId', 'periodo_letivo'], 
+      include: [
+        {
+          association: 'Course', // Ou apenas: model: Course (dependendo de como declarou no index.js dos models)
+          attributes: ['id', 'name', 'codigo']
+        }
+      ],
       order: [['name', 'ASC']]
     });
 
@@ -61,7 +64,9 @@ export const getClassesBySemester = async (req, res) => {
       id: c.id,
       name: c.name,
       code: c.codigo, // Agora o c.codigo existirá e preencherá o code na grid!
-      turno: backToFrontTurno[c.turno] || c.turno
+      turno: backToFrontTurno[c.turno] || c.turno,
+      periodo_letivo: c.periodo_letivo,
+      Course: c.Course
     }));
 
     return res.status(200).json(formattedClasses);
@@ -88,3 +93,4 @@ export const deleteClass = async (req, res) => {
     return res.status(500).json({ error: 'Erro ao excluir turma.' });
   }
 };
+
