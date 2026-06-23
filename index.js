@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { sequelize } from './models/index.js'; // Certifique-se de que o caminho est� correto
+import { sequelize } from './models/index.js'; // Certifique-se de que o caminho est� correto
 
 // Importação das rotas ESM
 import semesterRoutes from './routes/semesterRoutes.js';
@@ -8,6 +8,7 @@ import teacherRoutes from './routes/teacherRoutes.js';
 import scheduleRoutes from './routes/scheduleRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js'; // Importa as rotas de disciplinas
 import classRoutes from './routes/classRoutes.js'; // Importa as rotas de turmas
+import classSubjectRoutes from './routes/classSubjectRoutes.js'; // Importa as rotas de vinculação de disciplinas a turmas
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use('/api/teachers', teacherRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/subjects',subjectRoutes); // Adicione esta linha para as rotas de disciplinas;
 app.use('/api/classes', classRoutes); // Adicione esta linha para as rotas de turmas
+app.use('/api/classes', classSubjectRoutes); // Adicione esta linha para as rotas de vinculação de disciplinas a turmas
 
 const PORT = process.env.PORT || 3000;
 
@@ -27,7 +29,7 @@ sequelize.sync({ alter: false })
   .then(() => {
     console.log('? Banco de dados local sincronizado e tabelas criadas!');
     
-    // Inicia o servidor Express apenas ap�s o banco estar pronto
+    // Inicia o servidor Express apenas ap�s o banco estar pronto
     const PORT = 3000;
     app.listen(PORT, () => {
       console.log(`?? Servidor Express rodando com sucesso na porta ${PORT}`);

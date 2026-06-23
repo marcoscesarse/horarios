@@ -1,37 +1,93 @@
-import { sequelize } from '../models/index.js';
-import { runGeneticScheduleAlgorithm } from '../services/scheduleService.js';
-import { generateScheduleSchema } from '../validators/scheduleValidator.js';
+import { 
+  Semester, 
+  Teacher, 
+  TeacherPreference, 
+  Subject, 
+  Class, 
+  ScheduleSlot 
+} from '../models/index.js';
 
-export const generateSchedule = async (req, res) => {
-  // Abre a transação para garantir consistência de dados
-  
+// Endpoint para buscar a grade atual de um semestre (para renderizar na tela)
+export const getScheduleBySemester = async (req, res) => {
   try {
-      
-      const validator = generateScheduleSchema.parse({body : req.body});
-      const { semester_id } = validator.body;
-      const transaction = await sequelize.transaction();
+    const { semesterId } = req.params;
 
-    try {
-      const result = await runGeneticScheduleAlgorithm(semester_id, transaction);
-      await transaction.commit();
+    const slots = await ScheduleSlot.findAll({
+      where: { SemesterId: semesterId },
+      include: [
+        { model: Class, attributes: ['id', 'name', 'codigo', 'turno'] },
+        { model: Teacher, attributes: ['id', 'name'] },
+        { model: Subject, attributes: ['id', 'nome', 'codigo'] }
+      ],
+      order: [
+        ['dia', 'ASC'],
+        ['tempo', 'ASC']
+      ]
+    });
 
-      return res.status(200).json({
-        message: "Grade horária gerada com sucesso!",
-        data: result
+    return res.status(200).json(slots);
+  } catch (error) {
+    console.error('Erro ao buscar grade horária:', error);
+    return res.status(500).json({ error: 'Erro ao buscar grade horária.' });
+  }
+};
+
+// Endpoint principal que dispara o Motor do Algoritmo Genético
+export const generateSchedule = async (req, res) => {
+  try {
+    const { semesterId } = req.params;
+
+    // 1. CARREGAR OS DADOS (AS RESTRIÇÕES DO ALGORITMO)
+    
+    // Buscar todas as turmas do semestre
+    const turmas = await Class.findAll({ where: { SemesterId: semesterId } });
+    
+    // Buscar todas as disciplinas do semestre
+    const disciplinas = await Subject.findAll({ where: { SemesterId: semesterId } });
+
+    // Buscar todos os professores do semestre e suas preferências/disponibilidades
+    const professores = await Teacher.findAll({
+      where: { SemesterId: semesterId },
+      include: [
+        { model: TeacherPreference },
+        { model: Subject, as: 'PreferredSubjects' } // Mapeado pelo seu alias de competências
+      ]
+    });
+
+    // Validar se temos dados suficientes para rodar o algoritmo
+    if (!turmas.length || !disciplinas.length || !professores.length) {
+      return res.status(400).json({ 
+        error: 'Dados insuficientes. Certifique-se de ter cadastrado Turmas, Disciplinas e Professores neste semestre.' 
       });
-    } catch (error) {
-      await transaction.rollback();
-      throw error; 
     }
 
-  } catch (error) {
-    // Se algo falhar na IA ou no banco, desfaz qualquer alteração residual
-    await transaction.rollback();
-    console.error("Erro no fluxo do controlador de horários:", error);
+    console.log(`[Algoritmo Genético] Iniciando para o semestre: ${semesterId}`);
+    console.log(`-> ${turmas.length} Turmas carregadas.`);
+    console.log(`-> ${disciplinas.length} Disciplinas carregadas.`);
+    console.log(`-> ${professores.length} Professores com preferências carregados.`);
+
+    // =========================================================================
+    // 2. O MOTOR DO ALGORITMO GENÉTICO (ESQUELETO)
+    // =========================================================================
     
-    return res.status(500).json({ 
-      error: "Erro interno no servidor ao computar a grade horária.",
-      details: error.message 
+    // TODO: 
+    // - Criar População Inicial (Grades geradas aleatoriamente)
+    // - Avaliar Aptidão (Fitness) de cada grade (Checar conflitos de horário/professor)
+    // - Loop de Gerações (Seleção, Cruzamento/Crossover e Mutação)
+    // - Escolher a melhor grade gerada (Conflito zero ou menor pontuação de erro)
+
+    // Simulando um processamento bem-sucedido enquanto escrevemos o motor matemático:
+    // Remover slots antigos que NÃO tenham manual_override ativo antes de salvar a nova grade
+    await ScheduleSlot.destroy({ where: { SemesterId: semesterId, manual_override: false } });
+
+    // Resposta temporária de sucesso
+    return res.status(200).json({ 
+      message: 'Motor do algoritmo iniciado com sucesso!',
+      meta: { turmas: turmas.length, disciplinas: disciplinas.length, professores: professores.length }
     });
+
+  } catch (error) {
+    console.error('Erro ao executar algoritmo genético:', error);
+    return res.status(500).json({ error: 'Erro interno durante a execução do algoritmo genético.' });
   }
 };

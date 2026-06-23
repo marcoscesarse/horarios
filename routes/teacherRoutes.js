@@ -5,7 +5,9 @@ import {
   getTeachers, 
   getPublicTeacherProfile, 
   updateTeacherPreferences,
-  updateTeacher, deleteTeacher
+  updateTeacher, deleteTeacher,
+  getTeacherBySemester, 
+  savePublicTeacherPreferences
 } from '../controllers/teacherController.js';
 
 const router = Router();
@@ -20,7 +22,8 @@ const validateTeacherToken = async (req, res, next) => {
       where: { access_token: token },
       include: [
         { model: TeacherPreference },
-        { model: Subject, as: 'PreferredSubjects' }
+        // Colocamos o 'as' de volta aqui para satisfazer a associação do banco
+        { model: Subject, as: 'PreferredSubjects' } 
       ]
     });
 
@@ -41,6 +44,7 @@ const validateTeacherToken = async (req, res, next) => {
 // =========================================================================
 router.post('/', createTeacher);
 router.get('/', getTeachers); // Adicionado para alimentar a tabela do seu Front!
+router.get('/semester/:semesterId', getTeacherBySemester); // Adicionado para alimentar a tabela do seu Front!
 router.put('/:id', updateTeacher);    // 💡 Nova rota de edição por ID
 router.delete('/:id', deleteTeacher); // 💡 Nova rota de exclusão por ID
 

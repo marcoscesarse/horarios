@@ -1,10 +1,9 @@
-import express from 'express';
-// Importamos o controller com o algoritmo genético que criamos nos passos anteriores
-import { generateSchedule } from '../controllers/scheduleController.js';
+import { Router } from 'express';
+import { generateSchedule, getScheduleBySemester } from '../controllers/scheduleController.js';
 
-const router = express.Router();
+const router = Router();
 
-// POST /api/schedules/generate
-router.post('/generate', generateSchedule);
+router.get('/semester/:semesterId', getScheduleBySemester);
+router.post('/generate/:semesterId', generateSchedule);
 
 export default router;
