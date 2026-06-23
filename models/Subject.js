@@ -17,18 +17,6 @@ export default (sequelize) => {
       type: DataTypes.STRING,
       allowNull: false,
       defaultValue: '', // Evita erros com registos antigos se houver
-    },
-    carga_tempos: { 
-      type: DataTypes.INTEGER, 
-      allowNull: false 
-    },
-    dia_obrigatorio: { 
-      type: DataTypes.ENUM('Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'), 
-      allowNull: true 
-    },
-    pode_dividir: { 
-      type: DataTypes.BOOLEAN, 
-      defaultValue: false 
     }
   }, {
     sequelize,

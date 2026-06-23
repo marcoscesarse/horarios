@@ -1,6 +1,29 @@
-import { Semester } from '../models/index.js'; // Ajuste o caminho e o nome do seu modelo
+import { Semester, SemesterSubject, Subject, Course, CourseSubject } from '../models/index.js'; // Ajuste o caminho e o nome do seu modelo
 
-// Função para listar todos os semestres
+export const creatSemester = async (req, res) => {
+  try {
+    const semester = await Semester.create(req.body);
+    res.status(201).json(semester);
+  } catch (error) {
+    res.status(500).json({ error: 'Erro ao criar semestre.' });
+  }
+}
+
+export const addClassToSemester = async (req, res) => {
+  try {
+    const { name, turno } = req.body;
+    const newClass = await Class.create({
+      name,
+      turno,
+      SemesterId: req.params.semesterId
+    });
+    res.status(201).json(newClass);
+  } catch (error) {
+    res.status(500).json({ error: 'Erro ao criar turma.' });
+  }
+}
+
+// Funï¿½ï¿½o para listar todos os semestres
 export const getSemesters = async (req, res) => {
   try {
     // Busca todos os registros ordenando pelos mais recentes
@@ -12,27 +35,96 @@ export const getSemesters = async (req, res) => {
     return res.status(200).json(semesters);
   } catch (error) {
     console.error('Erro ao buscar semestres:', error);
-    return res.status(500).json({ error: 'Erro interno ao buscar os períodos letivos.' });
+    return res.status(500).json({ error: 'Erro interno ao buscar os perï¿½odos letivos.' });
   }
 };
 
-// Função para buscar um único semestre pelo ID
+// Funï¿½ï¿½o para buscar um ï¿½nico semestre pelo ID
 export const getSemesterById = async (req, res) => {
   try {
     const { id } = req.params; // Captura o ID vindo da URL
 
-    // Busca o semestre diretamente pela Chave Primária (ID)
+    // Busca o semestre diretamente pela Chave Primï¿½ria (ID)
     const semester = await Semester.findByPk(id);
 
-    // Se o semestre não for encontrado no banco, retorna 404
+    // Se o semestre nï¿½o for encontrado no banco, retorna 404
     if (!semester) {
-      return res.status(404).json({ error: 'Período letivo não encontrado.' });
+      return res.status(404).json({ error: 'Perï¿½odo letivo nï¿½o encontrado.' });
     }
 
     // Retorna os dados do semestre encontrado
     return res.status(200).json(semester);
   } catch (error) {
     console.error('Erro ao buscar detalhe do semestre:', error);
-    return res.status(500).json({ error: 'Erro interno ao buscar detalhes do período.' });
+    return res.status(500).json({ error: 'Erro interno ao buscar detalhes do perï¿½odo.' });
+  }
+};
+/****
+ * Semester-Subject
+ */
+// Listar disciplinas da matriz de um curso com o status de oferta neste semestre
+export const getSubjectsOfferStatus = async (req, res) => {
+  try {
+    const { semesterId, courseId } = req.query;
+
+    if (!semesterId || !courseId) {
+      return res.status(400).json({ error: 'semesterId e courseId sÃ£o obrigatÃ³rios.' });
+    }
+
+    // 1. Busca os itens da matriz do curso especÃ­fico, trazendo os dados da matÃ©ria
+    const matrixItems = await CourseSubject.findAll({
+      where: { CourseId: courseId },
+      include: [{ model: Subject, attributes: ['nome', 'codigo'] }],
+      order: [['periodo_letivo', 'ASC']]
+    });
+
+    // 2. Busca quais itens dessa matriz jÃ¡ foram ativados especificamente para ESSE semestre
+    const currentOffers = await SemesterSubject.findAll({
+      where: { 
+        SemesterId: semesterId,
+        CourseSubjectId: matrixItems.map(item => item.id) // Filtra apenas chaves dessa matriz
+      }
+    });
+    
+    const offeredMatrixIds = new Set(currentOffers.map(o => o.CourseSubjectId));
+
+    // 3. Monta o resultado unificado para o Front-end
+    const result = matrixItems.map(item => ({
+      id: item.id, // ATENÃ‡ÃƒO: Esse agora Ã© o ID do CourseSubject (vÃ­nculo da matriz)!
+      nome: item.Subject.nome,
+      codigo: item.Subject.codigo,
+      periodo_letivo: item.periodo_letivo,
+      ofertada: offeredMatrixIds.has(item.id) // Isolado por curso!
+    }));
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro ao buscar oferta de disciplinas.' });
+  }
+};
+
+// Toggle de Oferta Inteligente (Isolado por Matriz/Curso)
+export const toggleSubjectOffer = async (req, res) => {
+  try {
+    const { semesterId, subjectId, ofertada } = req.body; 
+    // Nota: O front-end vai enviar o ID do item da matriz no campo "subjectId" 
+
+    if (ofertada) {
+      // Se marcou como ofertada, cria o registro ligando o semestre Ã quela matriz de curso
+      await SemesterSubject.findOrCreate({
+        where: { SemesterId: semesterId, CourseSubjectId: subjectId }
+      });
+    } else {
+      // Se desmarcou, deleta o registro de oferta daquela matriz
+      await SemesterSubject.destroy({
+        where: { SemesterId: semesterId, CourseSubjectId: subjectId }
+      });
+    }
+
+    return res.status(200).json({ message: 'Status de oferta atualizado com sucesso!' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro ao atualizar oferta.' });
   }
 };

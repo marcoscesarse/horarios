@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import { createSubject, getSubjectsBySemester, deleteSubject } from '../controllers/subjectController.js';
+import { deleteGlobalSubject, updateGlobalSubject, createGlobalSubject, getGlobalSubjects } from '../controllers/subjectController.js';
 
 const router = Router();
 
-router.post('/', createSubject);
-router.get('/', getSubjectsBySemester);
-router.delete('/:id', deleteSubject);
+router.post('/', createGlobalSubject);
+router.get('/', getGlobalSubjects);
+router.delete('/:id', deleteGlobalSubject);
+router.put('/:id',updateGlobalSubject);
 
 export default router;
