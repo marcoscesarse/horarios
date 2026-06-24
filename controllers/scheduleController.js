@@ -4,7 +4,7 @@ import {
   Teacher, 
   TeacherPreference, 
   Subject, 
-  Class, 
+  Class, Course,
   ScheduleSlot 
 } from '../models/index.js';
 import { runGeneticScheduleAlgorithm } from '../services/scheduleService.js';
@@ -17,7 +17,7 @@ export const getScheduleBySemester = async (req, res) => {
     const slots = await ScheduleSlot.findAll({
       where: { SemesterId: semesterId },
       include: [
-        { model: Class, attributes: ['id', 'name', 'codigo', 'turno'] },
+        { model: Class , include : [ {model : Course}]},
         { model: Teacher, attributes: ['id', 'name'] },
         { model: Subject, attributes: ['id', 'nome', 'codigo'] }
       ],
@@ -53,4 +53,23 @@ export const generateSchedule = async (req, res) => {
     console.error('Erro ao executar algoritmo genético:', error);
     return res.status(500).json({ error: error.message || 'Erro interno no algoritmo genético.' });
   }
+};
+
+export const updateSlots = async(req,res) => {
+ try {
+   const {id} = req.params;
+   const {dia, tempo, TeacherId, manual_override} = req.body;
+   
+   const slot = await ScheduleSlot.findByPk(id);
+ 
+   if (!slot){
+     return res.status(404).json({error: "Slot não encontrado"});
+   }
+   await slot.update({tempo, TeacherId, manual_override});
+ 
+   return res.status(200).json(slot);
+ } catch (error) {
+  return res.status(500).json({error : "Erro interno ao atualizar slot"});
+ }
+
 };

@@ -17,13 +17,15 @@ router.post('/:semesterId/classes', addClassToSemester);
 // Adicionar uma Disciplina a um Semestre específico (Com suporte a dia fixo e divisão)
 router.post('/:semesterId/subjects', async (req, res) => {
   try {
-    const { nome, carga_tempos, dia_obrigatorio, pode_dividir, classIds } = req.body;
+    const { nome, carga_tempos, dia_obrigatorio, pode_dividir, classIds,is_exclusiva, tempo_inicio } = req.body;
     
     const subject = await Subject.create({
       nome,
       carga_tempos,
       dia_obrigatorio,
       pode_dividir,
+      is_exclusiva,
+      tempo_inicio,
       SemesterId: req.params.semesterId
     });
 

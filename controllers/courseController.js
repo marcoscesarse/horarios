@@ -42,7 +42,7 @@ export const getCourses = async (req, res) => {
 export const addSubjectToCourseMatrix = async (req, res) => {
   try {
     const { courseId } = req.params;
-    const { subjectId, carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo } = req.body;
+    const { subjectId, carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo, is_exclusiva, tempo_inicio } = req.body;
 
     if (!subjectId || !carga_tempos || !periodo_letivo) {
       return res.status(400).json({ error: 'Disciplina, carga de tempos e período letivo são obrigatórios.' });
@@ -51,12 +51,12 @@ export const addSubjectToCourseMatrix = async (req, res) => {
     // Procura se já existe esse vínculo na matriz
     const [matrixItem, created] = await CourseSubject.findOrCreate({
       where: { CourseId: courseId, SubjectId: subjectId },
-      defaults: { carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo }
+      defaults: { carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo,is_exclusiva, tempo_inicio }
     });
 
     // Se já existia, atualiza com os novos dados de carga/dia
     if (!created) {
-      await matrixItem.update({ carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo });
+      await matrixItem.update({ carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo, is_exclusiva, tempo_inicio});
     }
 
     return res.status(200).json({ message: 'Matriz do curso atualizada com sucesso!', data: matrixItem });
@@ -75,7 +75,7 @@ export const getCourseMatrix = async (req, res) => {
       include: [{
         model: Subject,
         through: {
-          attributes: ['id', 'carga_tempos', 'dia_obrigatorio', 'pode_dividir', 'periodo_letivo']
+          attributes: ['id', 'carga_tempos', 'dia_obrigatorio', 'pode_dividir', 'periodo_letivo','tempo_inicio', 'is_exclusiva']
         }
       }],
       order: [[Subject, CourseSubject, 'periodo_letivo', 'ASC']]

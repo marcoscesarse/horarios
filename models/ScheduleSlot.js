@@ -11,11 +11,11 @@ export default (sequelize) => {
     },
     dia: { 
       type: DataTypes.ENUM('Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'), 
-      allowNull: false 
+      allowNull: true 
     },
     tempo: { 
       type: DataTypes.INTEGER, 
-      allowNull: false 
+      allowNull: true 
     },
     manual_override: { 
       type: DataTypes.BOOLEAN, 

@@ -6,6 +6,7 @@ export const calculateFitness = (chromosome, prefsByTeacher) => {
   const teacherSlots = new Set();    
   const teacherDaysAllocated = new Map(); 
   const subjectDistribution = new Map();
+  const saturdaySlotsCountMap = new Map(); // key: classId|subjectId -> quantidade no sábado
 
   chromosome.forEach(slot => {
     const cKey = `${slot.classId}|${slot.day}|${slot.tempo}`;
@@ -29,6 +30,23 @@ export const calculateFitness = (chromosome, prefsByTeacher) => {
     if (slot.day === "Sáb") penalty += 150; 
     if (slot.diaObrigatorio && slot.day !== slot.diaObrigatorio) penalty += 800; 
 
+    if (slot.day === "Sáb") {
+      if (!slot.podeDividir) {
+        // ❌ ERRO GRAVE: Disciplina em bloco/indivisível jogada no Sábado
+        penalty += 80000; 
+      } else {
+        // Para disciplinas que PODEM dividir, checa o teto de no máximo 1 horário
+        const satGroupKey = `${slot.classId}|${slot.subjectId}`;
+        const currentSatSlots = saturdaySlotsCountMap.get(satGroupKey) || 0;
+        
+        if (currentSatSlots >= 1) {
+          // ❌ ERRO GRAVE: Mais de um horário da mesma matéria divisível no Sábado
+          penalty += 40000; 
+        }
+        saturdaySlotsCountMap.set(satGroupKey, currentSatSlots + 1);
+      }
+    }
+
     const distKey = `${slot.classId}|${slot.subjectId}`;
     if (!subjectDistribution.has(distKey)) subjectDistribution.set(distKey, []);
     subjectDistribution.get(distKey).push(slot);
@@ -45,23 +63,40 @@ export const calculateFitness = (chromosome, prefsByTeacher) => {
     }
   });
 
-  // Análise de agrupamentos (Aulas geminadas/blocos)
+  // Análise de agrupamentos (Aulas geminadas/blocos E Professor Único)
   subjectDistribution.forEach((slots) => {
     const firstSlot = slots[0];
     const daysAllocated = new Map();
+    
+    // 💡 NOVO: Rastreador de professores para essa matéria específica
+    const uniqueTeachers = new Set(); 
+
     slots.forEach(s => {
       if (!daysAllocated.has(s.day)) daysAllocated.set(s.day, []);
       daysAllocated.get(s.day).push(s.tempo);
+
+      if (s.teacherId) uniqueTeachers.add(s.teacherId); // Registra quem está dando o tempo de aula
     });
+    
+    // 💡 REGRA DE OURO 1: Um professor exclusivo por disciplina na mesma turma!
+    if (uniqueTeachers.size > 1) {
+      // Penalidade colossal. O motor será forçado a matar esse cromossomo.
+      penalty += (uniqueTeachers.size - 1) * 60000; 
+    }
 
     const totalDiasDiferentes = daysAllocated.size;
 
     if (!firstSlot.podeDividir) {
-      if (totalDiasDiferentes > 1) penalty += (totalDiasDiferentes - 1) * 900; 
+      // 💡 REGRA DE OURO 2: A quebra de bloco deve ter peso muito maior que uma colisão (1000)
+      if (totalDiasDiferentes > 1) {
+        penalty += (totalDiasDiferentes - 1) * 40000; // Antes era 900
+      }
+      
+      // Avaliação de "buracos" na aula geminada (ex: aula no 1º e 3º tempo, pulando o 2º)
       daysAllocated.forEach((tempos) => {
         tempos.sort((a, b) => a - b);
         for (let i = 0; i < tempos.length - 1; i++) {
-          if (tempos[i+1] !== tempos[i] + 1) penalty += 600; 
+          if (tempos[i+1] !== tempos[i] + 1) penalty += 25000; // Antes era 600
         }
       });
     } else {

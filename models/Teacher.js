@@ -23,6 +23,10 @@ export default (sequelize) => {
       type: DataTypes.STRING, 
       defaultValue: () => crypto.randomBytes(24).toString('hex'),
       unique: true 
+    },is_configured: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+      field: 'is_configured' // Garante o mapeamento correto no banco
     }
   }, {
     sequelize,

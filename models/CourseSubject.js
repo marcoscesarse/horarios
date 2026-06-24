@@ -24,6 +24,15 @@ export default (sequelize) => {
     periodo_letivo: {
       type: DataTypes.INTEGER,
       allowNull: false
+    },tempo_inicio: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      comment: "Se preenchido, crava a disciplina a partir deste horário"
+    },
+    is_exclusiva: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+      comment: "Se true, proíbe que qualquer outra disciplina divida o dia com ela"
     }
   }, {
     tableName: 'course_subjects'

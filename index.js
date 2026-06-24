@@ -10,6 +10,7 @@ import subjectRoutes from './routes/subjectRoutes.js'; // Importa as rotas de di
 import classRoutes from './routes/classRoutes.js'; // Importa as rotas de turmas
 import classSubjectRoutes from './routes/classSubjectRoutes.js'; // Importa as rotas de vinculação de disciplinas a turmas
 import courseRoutes from './routes/courseRoutes.js';
+import importRouters from './routes/importRoutes.js';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/subjects',subjectRoutes); // Adicione esta linha para as rotas de 
 app.use('/api/classes', classRoutes); // Adicione esta linha para as rotas de turmas
 app.use('/api/classes', classSubjectRoutes); // Adicione esta linha para as rotas de vinculação de disciplinas a turmas
 app.use('/api/courses',courseRoutes); // Adicione esta linha para as rotas de cursos
+app.use('/api/import',importRouters);
 
 const PORT = process.env.PORT || 3000;
 
