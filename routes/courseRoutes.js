@@ -4,7 +4,8 @@ import {
   getCourses, 
   addSubjectToCourseMatrix, 
   getCourseMatrix,
-  removeSubjectFromCourseMatrix 
+  removeSubjectFromCourseMatrix ,
+  editSubjectFromCourseMatrix
 } from '../controllers/courseController.js';
 
 const router = Router();
@@ -17,5 +18,5 @@ router.get('/', getCourses);
 router.get('/:courseId/matrix', getCourseMatrix);
 router.post('/:courseId/matrix', addSubjectToCourseMatrix);
 router.delete('/:courseId/matrix/:subjectId', removeSubjectFromCourseMatrix);
-
+router.put('/:id/matrix',editSubjectFromCourseMatrix);
 export default router;

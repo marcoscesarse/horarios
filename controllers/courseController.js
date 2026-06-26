@@ -107,3 +107,22 @@ export const removeSubjectFromCourseMatrix = async (req, res) => {
     return res.status(500).json({ error: 'Erro ao remover disciplina da matriz.' });
   }
 };
+
+export const editSubjectFromCourseMatrix = async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    const {carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo, is_exclusiva, tempo_inicio } = req.body;
+
+    const cs = await CourseSubject.findByPk(id);
+    if (!cs){
+      response.status(404).json({error : "Slot não encontrado"});
+    }
+    await cs.update({ carga_tempos, dia_obrigatorio, pode_dividir, periodo_letivo, is_exclusiva, tempo_inicio})
+
+    return res.status(200).json(cs);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro ao atualizar disciplina da matriz.' });
+  }
+}

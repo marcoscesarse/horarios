@@ -20,6 +20,10 @@ export default (sequelize) => {
     manual_override: { 
       type: DataTypes.BOOLEAN, 
       defaultValue: false 
+    },
+    TeacherId: {
+      type: DataTypes.INTEGER, 
+      allowNull: true 
     }
   }, {
     sequelize,
