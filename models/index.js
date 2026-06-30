@@ -17,6 +17,7 @@ import initScheduleSlot from './ScheduleSlot.js';
 import CourseFactory from './Course.js';
 import CourseSubjectFactory from './CourseSubject.js';
 import SemesterSubjectFactory from './SemesterSubject.js';
+import AccountFactory from './Account.js';
 
 
 
@@ -31,6 +32,16 @@ const ScheduleSlot = initScheduleSlot(sequelize);
 const Course = CourseFactory(sequelize);
 const CourseSubject = CourseSubjectFactory(sequelize);
 const SemesterSubject = SemesterSubjectFactory(sequelize);
+const Account = AccountFactory(sequelize);
+
+Account.hasMany(Semester, {foreignKey : 'AccountId'});
+Semester.belongsTo(Account, {foreignKey : 'AccountId'});
+Account.hasMany(Course, {foreignKey : 'AccountId'});
+Course.belongsTo(Account, {foreignKey : 'AccountId'});
+Account.hasMany(Subject, {foreignKey : 'AccountId'});
+Subject.belongsTo(Account, {foreignKey : 'AccountId'});
+Account.hasMany(Teacher, {foreignKey : 'AccountId'});
+Teacher.belongsTo(Account, {foreignKey : 'AccountId'});
 
 Semester.hasMany(SemesterSubject, {foreignKey : 'SemesterId'});
 SemesterSubject.belongsTo(Semester, {foreignKey : 'SemesterId'});
