@@ -7,8 +7,10 @@ import {
   removeSubjectFromCourseMatrix ,
   editSubjectFromCourseMatrix
 } from '../controllers/courseController.js';
+import { authenticateToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
+router.use(authenticateToken);
 
 // Rotas puras do Curso
 router.post('/', createCourse);

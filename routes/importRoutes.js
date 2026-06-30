@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { importSubjectsCSV, importTeachersCSV } from '../controllers/importController.js';
+import { authenticateToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
+router.use(authenticateToken);
 
 // Configura o multer para salvar temporariamente na pasta 'uploads/'
 const upload = multer({ dest: 'uploads/' });

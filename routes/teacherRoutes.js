@@ -9,6 +9,7 @@ import {
   getTeacherBySemester, 
   savePublicTeacherPreferences
 } from '../controllers/teacherController.js';
+import { authenticateToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
@@ -42,11 +43,11 @@ const validateTeacherToken = async (req, res, next) => {
 // =========================================================================
 // ROTAS DO COORDENADOR (Privadas)
 // =========================================================================
-router.post('/', createTeacher);
-router.get('/', getTeachers); // Adicionado para alimentar a tabela do seu Front!
-router.get('/semester/:semesterId', getTeacherBySemester); // Adicionado para alimentar a tabela do seu Front!
-router.put('/:id', updateTeacher);    // 💡 Nova rota de edição por ID
-router.delete('/:id', deleteTeacher); // 💡 Nova rota de exclusão por ID
+router.post('/',authenticateToken ,createTeacher);
+router.get('/',authenticateToken, getTeachers); // Adicionado para alimentar a tabela do seu Front!
+router.get('/semester/:semesterId',authenticateToken, getTeacherBySemester); // Adicionado para alimentar a tabela do seu Front!
+router.put('/:id',authenticateToken, updateTeacher);    // 💡 Nova rota de edição por ID
+router.delete('/:id',authenticateToken, deleteTeacher); // 💡 Nova rota de exclusão por ID
 
 // =========================================================================
 // ROTAS DO PROFESSOR (Públicas via Token)

@@ -9,6 +9,7 @@ export default {
     port: process.env.DB_PORT,
     dialect: process.env.DB_DIALECT || 'postgres',
     logging: console.log // Mostra as queries SQL rodando no terminal (bom para debugar o algoritmo)
+    //logging : false
   },
   production: {
     username: process.env.DB_USER,

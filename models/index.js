@@ -102,5 +102,6 @@ export {
   ScheduleSlot,
   Course,
   CourseSubject,
-  SemesterSubject 
+  SemesterSubject,
+  Account
 };

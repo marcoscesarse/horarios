@@ -39,6 +39,19 @@ export const getSemesters = async (req, res) => {
   }
 };
 
+export const getSemestersByUser= async(req,res)=>{
+  try {
+    const semesters = await Semester.findAll({
+      where: { AccountId: req.params.AccountId },
+      order: [['createdAt', 'DESC']]
+    });
+    return res.status(200).json(semesters);
+  } catch (error) {
+    console.error('Erro ao buscar semestres:', error);
+    return res.status(500).json({ error: 'Erro interno ao buscar os per�odos letivos.' });
+  }
+}
+
 // Fun��o para buscar um �nico semestre pelo ID
 export const getSemesterById = async (req, res) => {
   try {

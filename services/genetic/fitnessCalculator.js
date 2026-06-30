@@ -1,6 +1,9 @@
 export const calculateFitness = (chromosome, prefsByTeacher) => {
+  let fitness = 0;
   let penalty = 0;
   let reward = 0;
+
+  if (chromosome.length === 0) console.warn("ALERTA: Cromossomo vazio recebido!");
 
   const classSlots = new Set();      
   const teacherSlots = new Set();    

@@ -1,12 +1,19 @@
 import express from 'express';
 import { Semester, Class, Subject } from '../models/index.js';
 import { addClassToSemester, creatSemester, getSemesterById, getSemesters, getSubjectsOfferStatus , toggleSubjectOffer} from '../controllers/semesterController.js';
+import { authenticateToken } from '../middlewares/authMiddleware.js';
+
 
 const router = express.Router();
+
+router.use(authenticateToken);
+
 router.get('/subjects-offer', getSubjectsOfferStatus);
 router.post('/toggle-offer', toggleSubjectOffer);
 router.get('/', getSemesters);
 router.get('/:id', getSemesterById);
+
+
 
 // Criar novo Semestre letivo (Ex: 2026.2)
 router.post('/', creatSemester);

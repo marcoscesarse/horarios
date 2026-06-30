@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import { sequelize } from './models/index.js'; // Certifique-se de que o caminho est� correto
+import cookieParser from 'cookie-parser';
+
 
 // Importação das rotas ESM
 import semesterRoutes from './routes/semesterRoutes.js';
@@ -11,11 +13,20 @@ import classRoutes from './routes/classRoutes.js'; // Importa as rotas de turmas
 import classSubjectRoutes from './routes/classSubjectRoutes.js'; // Importa as rotas de vinculação de disciplinas a turmas
 import courseRoutes from './routes/courseRoutes.js';
 import importRouters from './routes/importRoutes.js';
+import accountRoutes from './routes/accountRoutes.js';
 
 const app = express();
 
-app.use(cors());
+
+app.use(cors({
+  origin: 'http://localhost:5173', // 1. O endereço exato onde o seu Vite/React está rodando
+  credentials: true,               // 2. Obrigatório para permitir o envio de Cookies/Refresh Tokens
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
+app.use(cookieParser());
 
 // Vinculação dos endpoints da API
 app.use('/api/semesters', semesterRoutes);
@@ -26,10 +37,11 @@ app.use('/api/classes', classRoutes); // Adicione esta linha para as rotas de tu
 app.use('/api/classes', classSubjectRoutes); // Adicione esta linha para as rotas de vinculação de disciplinas a turmas
 app.use('/api/courses',courseRoutes); // Adicione esta linha para as rotas de cursos
 app.use('/api/import',importRouters);
+app.use('/api/accounts', accountRoutes);
 
 const PORT = process.env.PORT || 3000;
 
-sequelize.sync({ alter: true })
+sequelize.sync({ alter: false })
   .then(() => {
     console.log('? Banco de dados local sincronizado e tabelas criadas!');
     

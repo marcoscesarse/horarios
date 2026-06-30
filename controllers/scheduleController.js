@@ -58,14 +58,32 @@ export const generateSchedule = async (req, res) => {
 export const updateSlots = async(req,res) => {
  try {
    const {id} = req.params;
-   const {dia, tempo, TeacherId, manual_override} = req.body;
+   //const {dia, tempo, TeacherId, manual_override} = req.body;
+   const {dia, tempo, TeacherId} = req.body;
    
    const slot = await ScheduleSlot.findByPk(id);
  
    if (!slot){
      return res.status(404).json({error: "Slot não encontrado"});
    }
-   await slot.update({tempo, TeacherId, manual_override});
+
+  // se eu apenas mudei o professor
+  if(TeacherId !== slot.TeacherId){
+    const slots = await ScheduleSlot.findAll({
+      where : {
+        TeacherId : slot.TeacherId,
+        SubjectId : slot.SubjectId,
+        ClassId : slot.ClassId,
+      }
+      });
+      slots.map(async (slot1) => {
+        await slot1.update({TeacherId});
+      });
+  }else{
+    //await slot.update({tempo, TeacherId, manual_override, dia});
+    await slot.update({tempo, TeacherId, dia});
+  }
+
  
    return res.status(200).json(slot);
  } catch (error) {

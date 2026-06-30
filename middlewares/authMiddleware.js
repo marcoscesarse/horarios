@@ -12,6 +12,7 @@ export const authenticateToken = (req, res, next) => {
     const token = authHeader && authHeader.split(' ')[1];
 
     if (!token) {
+        console.log("Token de autenticação ausente.");
         return res.status(401).json({ error: "Acesso negado. Token de autenticação não fornecido." });
     }
 
