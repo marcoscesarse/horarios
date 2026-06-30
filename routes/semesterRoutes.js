@@ -1,6 +1,6 @@
 import express from 'express';
 import { Semester, Class, Subject } from '../models/index.js';
-import { addClassToSemester, creatSemester, getSemesterById, getSemesters, getSubjectsOfferStatus , toggleSubjectOffer} from '../controllers/semesterController.js';
+import { addClassToSemester, createSemester, getSemesterById, getSemesters, getSubjectsOfferStatus , toggleSubjectOffer} from '../controllers/semesterController.js';
 import { authenticateToken } from '../middlewares/authMiddleware.js';
 
 
@@ -16,7 +16,7 @@ router.get('/:id', getSemesterById);
 
 
 // Criar novo Semestre letivo (Ex: 2026.2)
-router.post('/', creatSemester);
+router.post('/', createSemester);
 
 // Adicionar uma Turma a um Semestre específico
 router.post('/:semesterId/classes', addClassToSemester);

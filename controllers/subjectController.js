@@ -1,3 +1,4 @@
+import Account from '../models/Account.js';
 import { Subject } from '../models/index.js';
 
 // Atualizar uma disciplina global
@@ -53,7 +54,7 @@ export const createGlobalSubject = async (req, res) => {
       return res.status(400).json({ error: 'Nome e código/sigla são obrigatórios.' });
     }
 
-    const subject = await Subject.create({ nome, codigo });
+    const subject = await Subject.create({ nome, codigo , AccountId : req.user.id });
     return res.status(201).json(subject);
   } catch (error) {
     console.error(error);
@@ -68,7 +69,7 @@ export const createGlobalSubject = async (req, res) => {
 export const getGlobalSubjects = async (req, res) => {
   try {
     const subjects = await Subject.findAll({ 
-      where: { SemesterId: null }, // Disciplinas puras não têm SemesterId
+      where: { AccountId: req.user.id }, // Disciplinas puras não têm SemesterId
       order: [['nome', 'ASC']] 
     });
     return res.status(200).json(subjects);

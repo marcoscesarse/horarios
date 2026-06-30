@@ -68,10 +68,10 @@ export const updateSlots = async(req,res) => {
    }
 
   // se eu apenas mudei o professor
-  if(TeacherId !== slot.TeacherId){
+  if(TeacherId){
     const slots = await ScheduleSlot.findAll({
       where : {
-        TeacherId : slot.TeacherId,
+        
         SubjectId : slot.SubjectId,
         ClassId : slot.ClassId,
       }
@@ -81,7 +81,7 @@ export const updateSlots = async(req,res) => {
       });
   }else{
     //await slot.update({tempo, TeacherId, manual_override, dia});
-    await slot.update({tempo, TeacherId, dia});
+    await slot.update({tempo, dia});
   }
 
  

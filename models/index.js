@@ -53,7 +53,6 @@ Subject.belongsToMany(Semester,{through : SemesterSubject});
 
 // Semestre possui muitos elementos
 Semester.hasMany(Class); Class.belongsTo(Semester);
-Semester.hasMany(Subject); Subject.belongsTo(Semester);
 Semester.hasMany(Teacher); Teacher.belongsTo(Semester);
 Semester.hasMany(ScheduleSlot); ScheduleSlot.belongsTo(Semester);
 

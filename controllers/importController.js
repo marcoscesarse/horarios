@@ -31,7 +31,7 @@ export const importSubjectsCSV = async (req, res) => {
               // findOrCreate evita quebrar o loop caso uma sigla já exista
               await Subject.findOrCreate({
                 where: { codigo: codigo.trim().toUpperCase() },
-                defaults: { nome: nome.trim() }
+                defaults: { nome: nome.trim() , AccountId: req.user.id } // Vincula ao usuário logado
               });
               criados++;
             } catch (err) {

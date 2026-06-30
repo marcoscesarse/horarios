@@ -4,33 +4,33 @@ import { Course, Subject, CourseSubject } from '../models/index.js';
 // OPERAÇÕES DE CURSO
 // =========================================================================
 
-// Criar um novo curso
-export const createCourse = async (req, res) => {
-  try {
-    const { name, codigo } = req.body;
-    if (!name || !codigo) {
-      return res.status(400).json({ error: 'Nome e código são obrigatórios.' });
-    }
 
-    const course = await Course.create({ name, codigo });
-    return res.status(201).json(course);
+export const getCourses = async (req, res) => {
+  try {
+    // 💡 Filtra os cursos pelo AccountId do usuário logado
+    const courses = await Course.findAll({ 
+      where: { AccountId: req.user.id },
+      order: [['name', 'ASC']] 
+    });
+    
+    return res.status(200).json(courses);
   } catch (error) {
-    console.error(error);
-    if (error.name === 'SequelizeUniqueConstraintError') {
-      return res.status(400).json({ error: 'Já existe um curso com este código.' });
-    }
-    return res.status(500).json({ error: 'Erro ao criar curso.' });
+    return res.status(500).json({ error: 'Erro ao buscar cursos.' });
   }
 };
 
-// Listar todos os cursos
-export const getCourses = async (req, res) => {
+export const createCourse = async (req, res) => {
   try {
-    const courses = await Course.findAll({ order: [['name', 'ASC']] });
-    return res.status(200).json(courses);
+    const { name, codigo } = req.body;
+    // 💡 Vincula o curso ao dono da conta
+    const course = await Course.create({ 
+      name, 
+      codigo, 
+      AccountId: req.user.id 
+    });
+    return res.status(201).json(course);
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Erro ao buscar cursos.' });
+    return res.status(500).json({ error: 'Erro ao criar curso.' });
   }
 };
 

@@ -41,7 +41,7 @@ app.use('/api/accounts', accountRoutes);
 
 const PORT = process.env.PORT || 3000;
 
-sequelize.sync({ alter: false })
+sequelize.sync({ alter: true })
   .then(() => {
     console.log('? Banco de dados local sincronizado e tabelas criadas!');
     
